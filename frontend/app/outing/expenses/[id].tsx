@@ -202,12 +202,13 @@ export default function ExpensesScreen() {
               {balances.map((b) => (
                 <View key={b.user_id} style={styles.balanceRow}>
                   <View style={styles.balanceLeft}>
-                    <Text style={styles.balanceName}>{b.name}</Text>
-                    <Text style={styles.balanceSub}>paid {formatMoney(b.total_paid)} · owes {formatMoney(b.total_owed)}</Text>
+                    <Text style={styles.balanceName}>{b.name}{b.user_id === profile?.id ? " (you)" : ""}</Text>
+                    {/* "share" is what this person's part of the expenses came to; the pill is paid minus share */}
+                    <Text style={styles.balanceSub}>Paid {formatMoney(b.total_paid)} · Share {formatMoney(b.total_owed)}</Text>
                   </View>
                   <View style={[styles.netPill, b.net_balance > 0.01 ? styles.netPositive : b.net_balance < -0.01 ? styles.netNegative : styles.netZero]}>
                     <Text style={[styles.netText, b.net_balance > 0.01 ? styles.netPositiveText : b.net_balance < -0.01 ? styles.netNegativeText : styles.netZeroText]}>
-                      {b.net_balance > 0.01 ? "gets " : b.net_balance < -0.01 ? "owes " : "settled"}
+                      {b.net_balance > 0.01 ? "gets back " : b.net_balance < -0.01 ? "owes " : "settled up"}
                       {Math.abs(b.net_balance) > 0.01 ? formatMoney(Math.abs(b.net_balance)) : ""}
                     </Text>
                   </View>
@@ -250,10 +251,16 @@ export default function ExpensesScreen() {
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.expTitle}>{e.title}</Text>
-                  <Text style={styles.expSub}>Paid by {e.paid_by_name} · {e.shares.length} participants</Text>
+                  <Text style={styles.expSub}>
+                    Paid by {e.paid_by === profile?.id ? "you" : e.paid_by_name} ·{" "}
+                    {e.shares.length === 1
+                      ? `for ${e.shares[0].user_id === profile?.id ? "you" : e.shares[0].name}`
+                      : `split ${e.shares.length} ways`}
+                  </Text>
                 </View>
                 <Text style={styles.expAmount}>{formatMoney(e.amount)}</Text>
-                {profile?.id === e.paid_by && (
+                {/* same rule as the server: the payer, whoever added it, or the outing's creator */}
+                {profile && (profile.id === e.paid_by || profile.id === e.created_by || profile.id === outing?.created_by) && (
                   <TouchableOpacity onPress={() => deleteExpense(e.id)} style={styles.deleteBtn}>
                     <Ionicons name="trash-outline" size={16} color={colors.textMuted} />
                   </TouchableOpacity>

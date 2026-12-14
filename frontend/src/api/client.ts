@@ -91,6 +91,7 @@ export type Expense = {
   paid_by: string;
   paid_by_name: string;
   split_type: "equal" | "custom";
+  created_by?: string | null;
   shares: ExpenseShare[];
   created_at: string;
 };
