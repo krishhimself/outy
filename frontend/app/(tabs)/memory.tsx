@@ -17,6 +17,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { api, Outing } from "@/src/api/client";
 import { useAuth } from "@/src/state/auth";
 import { colors, radii, spacing } from "@/src/theme";
+import { parseDate } from "@/src/utils/dates";
 
 const SCREEN_W = Math.min(Dimensions.get("window").width, 430);
 
@@ -32,6 +33,8 @@ export default function MemoryTab() {
       const list = await api.listOutings("past");
       list.sort((a, b) => (a.end_date < b.end_date ? 1 : -1));
       setOutings(list);
+    } catch {
+      // keep whatever is on screen; the next refresh tries again
     } finally {
       setLoading(false);
     }
@@ -40,8 +43,8 @@ export default function MemoryTab() {
   useFocusEffect(useCallback(() => { fetchData(); }, [fetchData]));
 
   const formatDate = (start: string, end: string) => {
-    const s = new Date(start);
-    const e = new Date(end);
+    const s = parseDate(start);
+    const e = parseDate(end);
     const opt: Intl.DateTimeFormatOptions = { month: "short", day: "numeric" };
     return `${s.toLocaleDateString(undefined, opt)} – ${e.toLocaleDateString(undefined, opt)}`;
   };
@@ -117,7 +120,7 @@ export default function MemoryTab() {
                 </View>
               )}
             </View>
-            <Text style={styles.subtitle}>Every outy you've lived ✨</Text>
+            <Text style={styles.subtitle}>Every outy you've lived</Text>
           </View>
         }
         renderItem={renderMemory}
@@ -130,7 +133,7 @@ export default function MemoryTab() {
           ) : (
             <View style={styles.empty} testID="memory-empty-state">
               <View style={styles.emptyBadge}>
-                <Text style={styles.emptyEmoji}>✈️</Text>
+                <Ionicons name="airplane" size={34} color={colors.primary} />
               </View>
               <Text style={styles.emptyTitle}>No memories yet</Text>
               <Text style={styles.emptySub}>
@@ -231,7 +234,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginBottom: spacing.md,
   },
-  emptyEmoji: { fontSize: 36 },
   emptyTitle: { fontSize: 20, fontWeight: "800", color: colors.textMain, marginBottom: spacing.xs },
   emptySub: { fontSize: 14, color: colors.textMuted, textAlign: "center", lineHeight: 22 },
 });

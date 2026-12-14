@@ -52,6 +52,8 @@ export default function ExpensesTab() {
     try {
       const s = await api.expensesSummary();
       setSummary(s as Summary);
+    } catch {
+      // keep whatever is on screen; the next refresh tries again
     } finally {
       setLoading(false);
     }
@@ -67,7 +69,7 @@ export default function ExpensesTab() {
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingBottom: 120 }} showsVerticalScrollIndicator={false}>
         <Text style={styles.title}>Expense Tracker</Text>
-        <Text style={styles.subtitle}>All outy spend in one place 💸</Text>
+        <Text style={styles.subtitle}>All outy spend in one place</Text>
 
         {loading ? (
           <View style={styles.center} testID="expenses-loading">
